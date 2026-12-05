@@ -74,7 +74,7 @@ assert.match(workspace, /catalogContentReady/);
 assert.match(workspace, /browserWindow\.show\(\)/);
 assert.match(workspace, /mainWindow\.close\(\)/);
 const authWindowFactory = at('function createMainWindow()', 'const authWindow = mainWindow;');
-assert.match(authWindowFactory, /new BrowserWindow\(\{[\s\S]*?show: false,\s*backgroundColor: '#09090b'/,
+assert.match(authWindowFactory, /new BrowserWindow\(\{[\s\S]*?show: false,\s*backgroundColor: '#1c1e23'/,
   'auth UI must remain hidden while a saved session is being checked');
 assert.match(main, /ipcMain\.handle\('userflex:reveal-auth-window'/);
 assert.match(main, /ipcMain\.handle\('userflex:catalog-ready'/);
