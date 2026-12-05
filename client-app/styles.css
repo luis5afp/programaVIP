@@ -832,25 +832,24 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .session-switch-button:hover:not(:disabled) { background: rgba(124, 112, 228, .26); }
 .session-retry-controls button:focus-visible { outline: 2px solid #a99cff; outline-offset: 2px; }
 
-/* 0.3.123 — neutral, compact desktop workspace. The two dark window
-   colors were verified in the supplied reference executable. */
-:root { --bg:#09090b; --panel:#18181b; --panel-2:#27272a; --border:#3f3f46; --text:#fafafa; --muted:#a1a1aa; }
-.center-screen, #login-view { background:#09090b; }
+/* 0.3.125 — neutral layered surfaces with distinct card contrast. */
+:root { --bg:#1c1e23; --panel:#30343c; --panel-2:#30343c; --border:#4b515d; --text:#fafafa; --muted:#a1a1aa; }
+.center-screen, #login-view { background:#1c1e23; }
 .login-shell { gap:48px; }
-.login-card { background:#18181b; border-color:#3f3f46; border-radius:14px; box-shadow:0 12px 32px #0005; }
-.login-card input { background:#09090b; border-color:#3f3f46; }
+.login-card { background:#30343c; border-color:#4b515d; border-radius:14px; box-shadow:0 12px 32px #0005; }
+.login-card input { background:#1c1e23; border-color:#4b515d; }
 .login-card label span,.login-note { color:#a1a1aa; }
-.login-card input:focus { background:#18181b; }
-.password-toggle { background:#27272a; border-color:#3f3f46; color:#e4e4e7; }
+.login-card input:focus { background:#30343c; }
+.password-toggle { background:#30343c; border-color:#4b515d; color:#e4e4e7; }
 .primary-button { background:#6553d7; border-color:#8273e9; box-shadow:none; }
 .launcher-screen[data-theme="noche"] {
-  color-scheme:dark; --ui-bg:#09090b; --ui-header:#09090b; --ui-panel:#18181b; --ui-hover:#27272a; --ui-input:#18181b; --ui-border:#3f3f46; --ui-text:#fafafa; --ui-muted:#d4d4d8; --ui-soft:#a1a1aa; --ui-pill:#27272a; --ui-button:#30294d; --ui-shadow:transparent;
+  color-scheme:dark; --ui-bg:#1c1e23; --ui-header:#22252b; --ui-panel:#30343c; --ui-hover:#3a404a; --ui-input:#292d35; --ui-border:#4b515d; --ui-text:#f5f6f8; --ui-muted:#c5cbd5; --ui-soft:#aeb8c7; --ui-pill:#30343c; --ui-button:#44386a; --ui-shadow:rgba(0,0,0,.20);
 }
 .launcher-screen[data-theme="gris"] {
-  color-scheme:light; --ui-bg:#e4e4e7; --ui-header:#f4f4f5; --ui-panel:#fafafa; --ui-hover:#fff; --ui-input:#fff; --ui-border:#a1a1aa; --ui-text:#18181b; --ui-muted:#3f3f46; --ui-soft:#52525b; --ui-pill:#e4e4e7; --ui-button:#e9e5ff; --ui-shadow:transparent;
+  color-scheme:light; --ui-bg:#e0e4eb; --ui-header:#e8ebf0; --ui-panel:#cbd2dc; --ui-hover:#bec8d6; --ui-input:#f4f6f9; --ui-border:#a0aab9; --ui-text:#202733; --ui-muted:#414c5c; --ui-soft:#4e5a6a; --ui-pill:#d2d9e3; --ui-button:#dcd5fb; --ui-shadow:rgba(35,45,65,.12);
 }
 .launcher-screen[data-theme="claro"] {
-  color-scheme:light; --ui-bg:#fafafa; --ui-header:#fff; --ui-panel:#fff; --ui-hover:#f4f4f5; --ui-input:#fff; --ui-border:#d4d4d8; --ui-text:#18181b; --ui-muted:#3f3f46; --ui-soft:#52525b; --ui-pill:#f4f4f5; --ui-button:#eeeaff; --ui-shadow:transparent;
+  color-scheme:light; --ui-bg:#f7f8fa; --ui-header:#ffffff; --ui-panel:#e5e9ef; --ui-hover:#dce2eb; --ui-input:#ffffff; --ui-border:#b7c1ce; --ui-text:#202733; --ui-muted:#414c5c; --ui-soft:#4e5a6a; --ui-pill:#e5e9ef; --ui-button:#e0dafb; --ui-shadow:rgba(35,45,65,.08);
 }
 .launcher-screen[data-theme] { background:var(--ui-bg); }
 .launcher-screen[data-theme] .launcher-header { padding:12px 24px; backdrop-filter:none; }
@@ -865,9 +864,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .catalog-intro p { margin:0; font-size:12px; color:var(--ui-muted,var(--muted)); }
 .catalog-intro .catalog-kicker { font-size:10px; font-weight:700; letter-spacing:.13em; color:var(--ui-soft,var(--muted)); }
 .launcher-screen[data-theme] .profiles-grid { gap:12px; }
-.launcher-screen[data-theme] .profile-card { min-height:148px; grid-template-columns:52px minmax(0,1fr); grid-template-rows:minmax(68px,1fr) auto; border-radius:12px; padding:14px; box-shadow:none; }
+.launcher-screen[data-theme] .profile-card { min-height:148px; grid-template-columns:52px minmax(0,1fr); grid-template-rows:minmax(68px,1fr) auto; border-radius:12px; padding:14px; box-shadow:0 3px 9px var(--ui-shadow); }
 .launcher-screen[data-theme] .profile-card::before { display:none; }
-.launcher-screen[data-theme] .profile-card:not(.unavailable,.launching):hover,.launcher-screen[data-theme] .profile-card:not(.unavailable,.launching):focus-visible { transform:none; box-shadow:0 0 0 2px #8471ef55; }
+.launcher-screen[data-theme] .profile-card:not(.unavailable,.launching):hover,.launcher-screen[data-theme] .profile-card:not(.unavailable,.launching):focus-visible { transform:translateY(-1px); box-shadow:0 5px 14px var(--ui-shadow),0 0 0 2px #8471ef55; }
 .launcher-screen[data-theme] .profile-image { width:52px; height:52px; border-radius:10px; box-shadow:none; }
 .launcher-screen[data-theme] .profile-body h3 { font-size:14px; }
 .launcher-screen[data-theme] .profile-description { font-size:12px; }

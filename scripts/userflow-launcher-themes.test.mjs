@@ -41,7 +41,31 @@ assert.doesNotMatch(script, /ipcRenderer\.invoke\([^)]*theme/i,
 console.log('userFLOW theme selection and double-click protection: OK');
 
 assert.match(html,/class="catalog-intro"/);
-assert.match(css,/--ui-bg:#09090b/);
-assert.match(read('browser.css'),/\.browser-chrome \{ background:#09090b/);
-assert.match(read('profile-window.css'),/\.profile-chrome \{ background:#09090b/);
-assert.match(read('main.js'),/titleBarOverlay: \{ color: '#09090b'/);
+assert.match(css,/--ui-bg:#1c1e23/);
+assert.match(read('browser.css'),/\.browser-chrome \{ background:#1c1e23/);
+assert.match(read('profile-window.css'),/\.profile-chrome \{ background:#1c1e23/);
+assert.match(read('main.js'),/titleBarOverlay: \{ color: '#1c1e23'/);
+
+/* Test actual final theme declarations, not the older fallback palette. */
+function luminance(hex) {
+  const rgb = hex.match(/[0-9a-f]{2}/gi).map(x => parseInt(x,16)/255).map(x => x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4);
+  return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+}
+function contrast(a,b) {
+  const l=[luminance(a),luminance(b)].sort((x,y)=>y-x);
+  return (l[0]+.05)/(l[1]+.05);
+}
+for (const theme of ['noche','gris','claro']) {
+  const re = new RegExp('\\.launcher-screen\\[data-theme="'+theme+'"\\] \\{([^}]+)\\}','g');
+  const block = [...css.matchAll(re)].at(-1)[1];
+  const value = key => {
+    const match = block.match(new RegExp('--ui-'+key+':\\s*(#[0-9a-f]{6})\\b','i'));
+    assert.ok(match,theme+' '+key); return match[1];
+  };
+  const bg=value('bg'),panel=value('panel'),hover=value('hover');
+  assert.ok(theme==='noche' ? luminance(panel)>luminance(bg) : luminance(panel)<luminance(bg),theme+' card direction');
+  assert.ok(Math.abs(luminance(panel)-luminance(bg))>.02,theme+' card separation');
+  assert.ok(theme==='noche' ? luminance(hover)>luminance(panel) : luminance(hover)<luminance(panel),theme+' hover separation');
+  for (const key of ['text','muted']) for (const surface of [bg,panel,hover]) assert.ok(contrast(value(key),surface)>=4.5,theme+' readable '+key);
+}
+console.log('Three theme contrast and readable text: OK');
