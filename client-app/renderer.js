@@ -346,12 +346,72 @@ async function launchProfile(profile, card) {
   }
 }
 
+// Artwork is presentation only. Match the actual host, not editable labels.
+function profileArtworkTheme(profile) {
+  let host = '';
+  try { host = new URL(profile?.url).hostname.toLowerCase(); } catch {}
+  const matches = (root) => host === root || host.endsWith('.' + root);
+  if (matches('chatgpt.com') || matches('openai.com')) return 'chatgpt';
+  if (matches('netflix.com')) return 'netflix';
+  if (matches('digen.ai')) return 'digen';
+  if (matches('flow.google.com') || matches('labs.google')) return 'flow';
+  if (matches('syntx.ai') || matches('higgsfield.ai')) return 'creative';
+  if (matches('perplexity.ai')) return 'perplexity';
+  if (matches('toolspoint.net')) return 'tools';
+  if (matches('vix.com')) return 'streaming';
+  return 'neutral';
+}
+
+function makeCardArtwork(profile) {
+  const artwork = document.createElement('div');
+  artwork.className = 'profile-artwork';
+  artwork.setAttribute('aria-hidden', 'true');
+  const fallback = document.createElement('span');
+  fallback.className = 'profile-artwork-fallback';
+  const theme = profileArtworkTheme(profile);
+  fallback.textContent = ({chatgpt:'AI',netflix:'N',digen:'D',flow:'Flow',creative:'AI',perplexity:'P',tools:'T',streaming:'V'})[theme]
+    || String(profileLabel(profile)).slice(0,1).toUpperCase();
+  artwork.appendChild(fallback);
+  return artwork;
+}
+
+function syncCardArtwork(card, source) {
+  const artwork = card.querySelector('.profile-artwork');
+  if (!artwork) return;
+  const previous = artwork.querySelector('img');
+  // Reuse only the already resolved local image data. No second HTTP request,
+  // no new endpoint, no inline CSS URL, and no additional database query.
+  if (typeof source !== 'string' || !/^data:image\/(?:png|jpeg|webp|gif);base64,/.test(source)) {
+    previous?.remove();
+    artwork.classList.remove('has-artwork');
+    return;
+  }
+  if (previous?.getAttribute('src') === source) return;
+  previous?.remove();
+  artwork.classList.remove('has-artwork');
+  const img = document.createElement('img');
+  img.alt = '';
+  img.decoding = 'async';
+  img.draggable = false;
+  img.addEventListener('load', () => {
+    if (img.parentNode === artwork) artwork.classList.add('has-artwork');
+  }, { once: true });
+  img.addEventListener('error', () => {
+    if (img.parentNode !== artwork) return;
+    img.remove();
+    artwork.classList.remove('has-artwork');
+  }, { once: true });
+  artwork.appendChild(img);
+  img.src = source;
+}
+
 function makeProfileCard(profile) {
   const unavailable = profile.launchReady === false
     || (profile.launchReady === undefined && profile.sessionMode === 'managed-first-party' && !profile.sessionReady);
   const card = document.createElement('article');
   card.className = `profile-card${unavailable ? ' unavailable' : ''}`;
   card.dataset.profileId = profile.id;
+  card.dataset.artwork = profileArtworkTheme(profile);
   card.setAttribute('role', 'button');
   card.setAttribute('aria-disabled', unavailable ? 'true' : 'false');
   card.tabIndex = unavailable ? -1 : 0;
@@ -400,7 +460,8 @@ function makeProfileCard(profile) {
   state.textContent = unavailable ? unavailableLabels.action : 'Abrir';
   footer.append(availability, state);
 
-  card.append(image, body, footer);
+  card.append(makeCardArtwork(profile), image, body, footer);
+  syncCardArtwork(card, profile.imageUrl);
   if (launchingProfiles.has(profile.id)) showProfileLaunching(card, true);
   if (!unavailable) {
     card.addEventListener('click', () => void launchProfile(profile, card));
@@ -456,6 +517,7 @@ function acceptDeferredProfileImage(update) {
   profile.imageUrl = imageUrl;
   for (const card of profilesGrid.querySelectorAll('.profile-card')) {
     if (card.dataset.profileId !== profileId) continue;
+    syncCardArtwork(card, imageUrl);
     const picture = card.querySelector('.profile-image');
     if (!picture) continue;
     const existing = picture.querySelector('img');
