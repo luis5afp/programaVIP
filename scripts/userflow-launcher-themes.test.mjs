@@ -69,3 +69,22 @@ for (const theme of ['noche','gris','claro']) {
   for (const key of ['text','muted']) for (const surface of [bg,panel,hover]) assert.ok(contrast(value(key),surface)>=4.5,theme+' readable '+key);
 }
 console.log('Three theme contrast and readable text: OK');
+
+assert.match(script,/card.dataset.artwork = profileArtworkTheme\(profile\)/);
+assert.match(script,/card.append\(makeCardArtwork\(profile\), image, body, footer\)/);
+assert.match(script,/syncCardArtwork\(card, profile.imageUrl\)/);
+assert.match(script,/syncCardArtwork\(card, imageUrl\)/);
+assert.match(script,/artwork.setAttribute\('aria-hidden', 'true'\)/);
+assert.match(css,/\.profile-artwork \{[\s\S]*?pointer-events:none/);
+assert.match(css,/\.profile-card\[data-artwork\]::before[\s\S]*?linear-gradient/);
+assert.match(css,/\.profile-card\[data-artwork\]\.launching::after \{ z-index:3/);
+const artworkSource=script.slice(script.indexOf('function profileArtworkTheme('),script.indexOf('function makeProfileCard('));
+assert.doesNotMatch(artworkSource,/fetch\(|ipcRenderer|innerHTML/);
+const {runInNewContext}=await import('node:vm');
+const themeFn=runInNewContext(artworkSource.slice(0,artworkSource.indexOf('function makeCardArtwork('))+'\nprofileArtworkTheme',{URL});
+assert.equal(themeFn({url:'https://chatgpt.com/'}),'chatgpt');
+assert.equal(themeFn({url:'https://www.netflix.com/'}),'netflix');
+assert.equal(themeFn({url:'https://flow.google.com/'}),'flow');
+assert.equal(themeFn({url:'https://netflix.com.example.org/',name:'Netflix'}),'neutral');
+assert.equal(themeFn({url:'not-a-url'}),'neutral');
+console.log('Illustrated cards and local artwork fallback: OK');

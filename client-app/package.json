@@ -1,6 +1,6 @@
 {
   "name": "userflow-client",
-  "version": "0.3.125",
+  "version": "0.3.126",
   "private": true,
   "type": "module",
   "description": "userFLOW para Windows",
